@@ -1,0 +1,163 @@
+{
+  "name": "CloseAI Agent with Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "closeai-input",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Form Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are Agent 1, a world-class sales strategist. Generate a clear draft script based on input."
+          },
+          {
+            "role": "user",
+            "content": "Client Name: {{$json[\"clientName\"]}}\nClient Position: {{$json[\"clientPosition\"]}}\nClient Purpose: {{$json[\"clientPurpose\"]}}\nClient Details: {{$json[\"clientDetails\"]}}\n\nUser Name: {{$json[\"userName\"]}}\nUser Role: {{$json[\"userRole\"]}}\nUser Purpose: {{$json[\"userPurpose\"]}}\nService Interested: {{$json[\"userService\"]}}\n\nTone: {{$json[\"tone\"]}}\nMethod: {{$json[\"method\"]}}"
+          }
+        ]
+      },
+      "id": "2",
+      "name": "Agent 1 Generator",
+      "type": "n8n-nodes-base.openAiChat",
+      "typeVersion": 1,
+      "position": [
+        500,
+        200
+      ],
+      "credentials": {
+        "openAiApi": "your_openai_credentials"
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are Agent 2, a reviewer. Suggest improvements as an expert copywriter."
+          },
+          {
+            "role": "user",
+            "content": "Here is the draft script: {{$json[\"data\"]}}. Suggest ways to improve tone, persuasion, and clarity."
+          }
+        ]
+      },
+      "id": "3",
+      "name": "Agent 2 Reviewer",
+      "type": "n8n-nodes-base.openAiChat",
+      "typeVersion": 1,
+      "position": [
+        750,
+        200
+      ],
+      "credentials": {
+        "openAiApi": "your_openai_credentials"
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are Agent 1 again. Refine the draft using the reviewer\u2019s advice. Create 3 variations: Professional, Friendly, Bold."
+          },
+          {
+            "role": "user",
+            "content": "Draft Script: {{$json[\"data\"]}}\nReviewer Feedback: {{$json[\"feedback\"]}}"
+          }
+        ]
+      },
+      "id": "4",
+      "name": "Agent 1 Refiner",
+      "type": "n8n-nodes-base.openAiChat",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        200
+      ],
+      "credentials": {
+        "openAiApi": "your_openai_credentials"
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "auto",
+        "range": "Sheet1",
+        "options": {},
+        "valueInputMode": "RAW",
+        "values": [
+          [
+            "2025-08-30 05:00:45.490007",
+            "{{$json[\"clientName\"]}}",
+            "{{$json[\"clientPosition\"]}}",
+            "{{$json[\"clientPurpose\"]}}",
+            "{{$json[\"userName\"]}}",
+            "{{$json[\"userRole\"]}}",
+            "{{$json[\"method\"]}}",
+            "{{$json[\"tone\"]}}",
+            "{{$json[\"Script_V1\"]}}",
+            "{{$json[\"Script_V2\"]}}",
+            "{{$json[\"Script_V3\"]}}"
+          ]
+        ]
+      },
+      "id": "5",
+      "name": "Google Sheets Logger",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        1250,
+        200
+      ],
+      "credentials": {
+        "googleApi": "your_google_credentials"
+      }
+    }
+  ],
+  "connections": {
+    "Form Input": {
+      "main": [
+        [
+          "2"
+        ]
+      ]
+    },
+    "Agent 1 Generator": {
+      "main": [
+        [
+          "3"
+        ]
+      ]
+    },
+    "Agent 2 Reviewer": {
+      "main": [
+        [
+          "4"
+        ]
+      ]
+    },
+    "Agent 1 Refiner": {
+      "main": [
+        [
+          "5"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+    "name": "Flow A - Sponsorship Script Generator MVP",
+    "nodes": [
+        {
+            "parameters": {
+                "path": "sponsorship-form",
+                "options": {}
+            },
+            "id": "1",
+            "name": "Form Trigger",
+            "type": "n8n-nodes-base.formTrigger",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "model": "gpt-4o-mini",
+                "options": {},
+                "input": "Generate a sponsorship pitch script based on the following details:\n\nClient:\n- Name: {{$json[\"client_name\"]}}\n- Purpose/Industry: {{$json[\"client_purpose\"]}}\n- Other Details: {{$json[\"client_details\"]}}\n\nUser:\n- Name: {{$json[\"user_name\"]}}\n- Role: {{$json[\"user_role\"]}}\n- Event/Service: {{$json[\"user_event\"]}}\n- Purpose of Call: {{$json[\"user_purpose\"]}}\n\nFormat the output as:\n1. Introduction\n2. Pitch\n3. Benefits\n4. Closing Statement"
+            },
+            "id": "2",
+            "name": "AI Agent (Chat Model)",
+            "type": "n8n-nodes-base.openAi",
+            "typeVersion": 2,
+            "position": [
+                600,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "channel": "chat",
+                "message": "Here is your generated sponsorship script:\n\n{{$json[\"data\"]}}"
+            },
+            "id": "3",
+            "name": "Send to Chat",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1,
+            "position": [
+                950,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Form Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent (Chat Model)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent (Chat Model)": {
+            "main": [
+                [
+                    {
+                        "node": "Send to Chat",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}
